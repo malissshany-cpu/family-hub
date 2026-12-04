@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עדה, הדס ושי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, picture-book for a 5 year old
+   IDEA: a sunny schoolyard stage where the three friends stand and wave
+   PICTURE: three hand-built SVG kids, tap one to hear them introduce themselves
+   COLOUR and TYPE: sky blue field, grass, coral accent; Rubik 800 titles, Varela Round body
+   LAYOUT: title, big scene with kids, speech bubble, then worlds to explore */
+:root{color-scheme:light dark;--sky:light-dark(#9ad8ff,#1c2b52);--sky2:light-dark(#d9f1ff,#2e4277);--grass:light-dark(#7cc66b,#2f6b3a);--ink:light-dark(#1d2440,#f3f5ff);--card:light-dark(#ffffff,#24305a);--coral:#ff6b5b;--sun:light-dark(#ffd23f,#f4f1d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 "Varela Round",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rubik,system-ui,sans-serif;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px);margin-bottom:18px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.top{background:linear-gradient(var(--sky2),var(--sky));text-align:center;position:relative;padding-bottom:0}
+.top p{margin:10px auto 0;max-width:34em}
+.sun{position:absolute;top:18px;inset-inline-end:6vw;width:70px;height:70px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 14px color-mix(in srgb,var(--sun) 30%,transparent)}
+.stage{display:flex;justify-content:center;gap:clamp(4px,3vw,40px);max-width:1000px;margin:20px auto 0;position:relative;z-index:1}
+.kid{flex:1 1 0;max-width:280px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;border-radius:24px}
+.kid:focus-visible{outline:4px solid var(--coral);outline-offset:4px}
+.kid svg{width:100%;height:auto;display:block;transform-origin:50% 100%}
+.kid.hop svg{animation:hop .6s ease}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-22px) scale(1.03,.97)}60%{transform:translateY(0) scale(1.05,.95)}}
+@media(prefers-reduced-motion:reduce){.kid.hop svg{animation:none}}
+.tag{display:inline-block;margin-top:6px;background:var(--card);border-radius:999px;padding:6px 16px;font-family:Rubik;font-weight:500;font-size:clamp(14px,2.4vw,19px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.ground{background:var(--grass);height:46px;margin-top:-40px}
+.say{background:var(--grass);padding:0 max(5vw,16px) 36px;display:flex;justify-content:center}
+.bubble{background:var(--card);border-radius:28px;padding:18px 26px;max-width:620px;width:100%;text-align:center;font-size:clamp(18px,3vw,22px);min-height:76px;box-shadow:0 5px 0 rgba(0,0,0,.15);position:relative}
+.bubble b{color:var(--coral)}
+.worlds{background:var(--card)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;max-width:1000px;margin:0 auto}
+.w{border-radius:20px;padding:16px;background:var(--c);color:#1d2440}
+.w strong{display:block;font-family:Rubik;font-size:19px}
+.w span{font-size:15px}
+.worlds h2,.worlds .note{max-width:1000px;margin-inline:auto}
+.note{font-size:14px;opacity:.75;margin-top:18px}
+</style>
+</head>
+<body>
+<section class="band top">
+  <div class="sun"></div>
+  <h1>עדה, הדס ושי</h1>
+  <p>שלושה חברים שפותרים בעיות ביחד. לחצו על כל אחד כדי להכיר!</p>
+  <div class="stage" id="stage"></div>
+</section>
+<div class="ground"></div>
+<div class="say"><div class="bubble" id="bubble" aria-live="polite">לחצו על אחד החברים 👆</div></div>
+
+<section class="band worlds">
+  <h2>עולמות לגלות</h2>
+  <div class="grid" id="grid"></div>
+  <p class="note">טיוטה ראשונה של הדמויות. בכל הרפתקה החברים מגיעים לעולם אחר, כדי להכיר נושאים חדשים.</p>
+</section>
+
+<script>
+{
+const kids=[
+  {id:'ada',name:'עדה המדענית',skin:'#f6c7a1',hair:'#5a3220',style:'pigtails',shirt:'#ff6b9a',pants:'#5b5fc7',coat:true,prop:'flask',
+   line:'שלום! אני <b>עדה</b>, ואני מדענית. אני תמיד שואלת "למה?" ובודקת עם ניסויים!'},
+  {id:'hadas',name:'הדס המהנדסת',skin:'#c98b5e',hair:'#1f1410',style:'ponytail',shirt:'#ffcf3f',pants:'#3f7dd6',overalls:true,prop:'wrench',
+   line:'היי! אני <b>הדס</b>, ואני מהנדסת. אני מגלה איך דברים עובדים ובונה מכונות!'},
+  {id:'shai',name:'שי האדריכל',skin:'#efbf92',hair:'#c0742f',style:'short',shirt:'#4fbf8f',pants:'#3a3f5c',prop:'plans',
+   line:'אהלן! אני <b>שי</b>, ואני אדריכל. אני מתכנן בתים, גשרים ומגדלים!'}
+];
+
+const hair=k=>{
+  const c=k.hair;
+  if(k.style==='pigtails')return {back:`<circle cx="44" cy="104" r="18" fill="${c}"/><circle cx="156" cy="104" r="18" fill="${c}"/><rect x="54" y="96" width="9" height="16" rx="4" fill="#ff6b9a"/><rect x="137" y="96" width="9" height="16" rx="4" fill="#ff6b9a"/>`,
+    front:`<path d="M52 98Q50 42 100 42Q150 42 148 98Q140 70 112 66Q104 80 86 70Q66 74 52 98Z" fill="${c}"/>`};
+  if(k.style==='ponytail')return {back:`<ellipse cx="152" cy="92" rx="18" ry="34" transform="rotate(25 152 92)" fill="${c}"/>`,
+    front:`<path d="M52 96Q50 40 100 40Q150 40 148 96Q132 66 100 64Q70 66 52 96Z" fill="${c}"/>`};
+  return {back:'',front:`<path d="M54 90Q54 44 100 44Q146 44 146 90Q136 66 116 64Q108 72 96 64Q74 64 54 90Z" fill="${c}"/>`};
+};
+
+const props={
+  flask:`<rect x="146" y="166" width="12" height="20" rx="2" fill="#e8f6ff" stroke="#1d2440" stroke-width="3"/>
+    <path d="M146 184L132 214Q130 220 136 220H168Q174 220 172 214L158 184Z" fill="#e8f6ff" stroke="#1d2440" stroke-width="3"/>
+    <path d="M139 200H165L171 214Q172 218 168 218H136Q132 218 133 214Z" fill="#6ee07a"/>
+    <circle cx="148" cy="194" r="3" fill="#6ee07a"/><circle cx="156" cy="186" r="2" fill="#6ee07a"/>`,
+  wrench:`<path d="M152 196L170 150" stroke="#8a93a6" stroke-width="9" stroke-linecap="round"/>
+    <path d="M162 146a12 12 0 1 0 18 4l-8 2-4-6z" fill="#8a93a6"/>`,
+  plans:`<g transform="rotate(-18 52 186)"><rect x="18" y="178" width="70" height="18" rx="9" fill="#3d7be0"/><ellipse cx="20" cy="187" rx="5" ry="9" fill="#a9c8ff"/></g>`
+};
+
+const svgKid=k=>{
+  const h=hair(k),arm=k.coat?'#ffffff':k.shirt;
+  const body=k.coat
+    ?`<rect x="64" y="140" width="72" height="84" rx="26" fill="#fff" stroke="#d8dde8" stroke-width="2"/><path d="M86 142L100 176L114 142Z" fill="${k.shirt}"/><line x1="100" y1="176" x2="100" y2="222" stroke="#d8dde8" stroke-width="2"/>`
+    :k.overalls
+    ?`<rect x="64" y="140" width="72" height="84" rx="26" fill="${k.shirt}"/><path d="M72 182H128V214Q128 224 116 224H84Q72 224 72 214Z" fill="${k.pants}"/><path d="M78 182L82 146M122 182L118 146" stroke="${k.pants}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="198" r="7" fill="#ffcf3f" stroke="#1d2440" stroke-width="2"/>`
+    :`<rect x="64" y="140" width="72" height="84" rx="26" fill="${k.shirt}"/><path d="M84 142Q100 156 116 142" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  const goggles=k.prop==='wrench'?`<path d="M54 66Q100 50 146 66" stroke="#1d2440" stroke-width="4" fill="none"/><circle cx="82" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/><circle cx="118" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/>`:'';
+  const hat=k.prop==='plans'?`<path d="M54 76Q54 32 100 32Q146 32 146 76Z" fill="#ffc22e"/><rect x="44" y="72" width="112" height="12" rx="6" fill="#f0a800"/><rect x="95" y="34" width="10" height="40" rx="5" fill="#f0a800"/>`:'';
+  const leftHandX=k.prop==='plans'?60:54;
+  return `<svg viewBox="0 0 200 300" role="img" aria-label="${k.name}">
+  <ellipse cx="100" cy="288" rx="56" ry="9" fill="rgba(0,0,0,.18)"/>
+  ${h.back}
+  <rect x="80" y="210" width="17" height="64" rx="8" fill="${k.pants}"/><rect x="103" y="210" width="17" height="64" rx="8" fill="${k.pants}"/>
+  <ellipse cx="86" cy="278" rx="15" ry="8" fill="#1d2440"/><ellipse cx="114" cy="278" rx="15" ry="8" fill="#1d2440"/>
+  ${body}
+  ${k.prop==='plans'?props.plans:''}
+  <path d="M70 154L${leftHandX} 204" stroke="${arm}" stroke-width="17" stroke-linecap="round"/>
+  <path d="M130 154L150 194" stroke="${arm}" stroke-width="17" stroke-linecap="round"/>
+  ${k.prop!=='plans'?props[k.prop]:''}
+  <circle cx="${leftHandX}" cy="208" r="10" fill="${k.skin}"/><circle cx="152" cy="198" r="10" fill="${k.skin}"/>
+  <rect x="91" y="128" width="18" height="18" rx="6" fill="${k.skin}"/>
+  <circle cx="100" cy="96" r="48" fill="${k.skin}"/>
+  <circle cx="52" cy="100" r="8" fill="${k.skin}"/><circle cx="148" cy="100" r="8" fill="${k.skin}"/>
+  ${h.front}${goggles}${hat}
+  <circle cx="83" cy="100" r="7" fill="#1d2440"/><circle cx="117" cy="100" r="7" fill="#1d2440"/>
+  <circle cx="85" cy="97" r="2.5" fill="#fff"/><circle cx="119" cy="97" r="2.5" fill="#fff"/>
+  <ellipse cx="72" cy="116" rx="8" ry="5" fill="#ff8f9e" opacity=".55"/><ellipse cx="128" cy="116" rx="8" ry="5" fill="#ff8f9e" opacity=".55"/>
+  <path d="M88 118Q100 130 112 118" stroke="#1d2440" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`;
+};
+
+const stage=document.getElementById('stage'),bubble=document.getElementById('bubble');
+stage.innerHTML=kids.map(k=>`<button class="kid" data-id="${k.id}">${svgKid(k)}<span class="tag">${k.name}</span></button>`).join('');
+
+const speak=text=>{
+  try{
+    if(!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
+    u.lang='he-IL';u.rate=.95;u.pitch=1.3;
+    speechSynthesis.speak(u);
+  }catch(e){}
+};
+
+stage.addEventListener('click',e=>{
+  const b=e.target.closest('.kid');if(!b)return;
+  const k=kids.find(x=>x.id===b.dataset.id);
+  b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');
+  bubble.innerHTML=k.line;
+  speak(k.line);
+});
+
+const worlds=[
+  ['בחלל','ירח, כוכבים וכוח משיכה','#ffd8a8'],
+  ['מתחת לים','מה צף ומה שוקע','#a8e6ff'],
+  ['בגינה','צמחים צריכים מים ושמש','#c4f0a8'],
+  ['במטבח','מערבבים צבעים, קרח נמס','#ffc4d6'],
+  ['במזג האוויר','גשם, רוח וקשת בענן','#d6d0ff'],
+  ['בגוף שלנו','לב, נשימה וחושים','#ffe08a'],
+  ['בעיר','גשרים, מגדלים וצורות חזקות','#ffcfb0'],
+  ['בסדנה','מגנטים, גלגלים ומנופים','#b8f0e0']
+];
+document.getElementById('grid').innerHTML=worlds.map(([t,s,c])=>`<div class="w" style="--c:${c}"><strong>${t}</strong><span>${s}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
