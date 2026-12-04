@@ -64,7 +64,7 @@ h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px);margin-botto
 const kids=[
   {id:'ada',name:'עדה המדענית',skin:'#6b3f27',hair:'#140c08',style:'pigtails',shirt:'#ff6b9a',pants:'#5b5fc7',coat:true,prop:'flask',
    line:'שלום! אני <b>עדה</b>, ואני מדענית. אני תמיד שואלת "למה?" ובודקת עם ניסויים!'},
-  {id:'hadas',name:'הדס המהנדסת',skin:'#fde3cf',hair:'#f3cc5a',style:'ponytail',shirt:'#ffcf3f',pants:'#3f7dd6',overalls:true,prop:'wrench',
+  {id:'hadas',name:'הדס המהנדסת',skin:'#fde3cf',hair:'#f3cc5a',style:'loose',shirt:'#ffffff',pants:'#3f7dd6',overalls:true,prop:'wrench',
    line:'היי! אני <b>הדס</b>, ואני מהנדסת. אני מגלה איך דברים עובדים ובונה מכונות!'},
   {id:'shai',name:'שי האדריכל',skin:'#efbf92',hair:'#6b3a1e',style:'short',shirt:'#4fbf8f',pants:'#3a3f5c',prop:'plans',
    line:'אהלן! אני <b>שי</b>, ואני אדריכל. אני מתכנן בתים, גשרים ומגדלים!'}
@@ -74,8 +74,10 @@ const hair=k=>{
   const c=k.hair;
   if(k.style==='pigtails')return {back:`<circle cx="44" cy="104" r="18" fill="${c}"/><circle cx="156" cy="104" r="18" fill="${c}"/><rect x="54" y="96" width="9" height="16" rx="4" fill="#ff6b9a"/><rect x="137" y="96" width="9" height="16" rx="4" fill="#ff6b9a"/>`,
     front:`<path d="M52 98Q50 42 100 42Q150 42 148 98Q140 70 112 66Q104 80 86 70Q66 74 52 98Z" fill="${c}"/>`};
-  if(k.style==='ponytail')return {back:`<ellipse cx="152" cy="92" rx="18" ry="34" transform="rotate(25 152 92)" fill="${c}"/>`,
-    front:`<path d="M52 96Q50 40 100 40Q150 40 148 96Q132 66 100 64Q70 66 52 96Z" fill="${c}"/>`};
+  if(k.style==='loose')return {back:`<path d="M50 96Q46 38 100 38Q154 38 150 96L158 166Q146 176 132 160L68 160Q54 176 42 166Z" fill="${c}"/>`,
+    front:`<path d="M52 96Q50 40 100 40Q150 40 148 96Q132 66 100 64Q70 66 52 96Z" fill="${c}"/>
+    <path d="M55 82Q100 34 145 82" stroke="#e8322f" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <ellipse cx="46" cy="70" rx="12" ry="7" transform="rotate(-35 46 70)" fill="#e8322f"/><ellipse cx="46" cy="90" rx="12" ry="7" transform="rotate(35 46 90)" fill="#e8322f"/><circle cx="56" cy="80" r="6" fill="#c92421"/>`};
   return {back:'',front:`<path d="M54 90Q54 44 100 44Q146 44 146 90Q136 66 116 64Q108 72 96 64Q74 64 54 90Z" fill="${c}"/>`};
 };
 
@@ -96,7 +98,7 @@ const svgKid=k=>{
     :k.overalls
     ?`<rect x="64" y="140" width="72" height="84" rx="26" fill="${k.shirt}"/><path d="M72 182H128V214Q128 224 116 224H84Q72 224 72 214Z" fill="${k.pants}"/><path d="M78 182L82 146M122 182L118 146" stroke="${k.pants}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="198" r="7" fill="#ffcf3f" stroke="#1d2440" stroke-width="2"/>`
     :`<rect x="64" y="140" width="72" height="84" rx="26" fill="${k.shirt}"/><path d="M84 142Q100 156 116 142" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  const goggles=k.prop==='wrench'?`<path d="M54 66Q100 50 146 66" stroke="#1d2440" stroke-width="4" fill="none"/><circle cx="82" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/><circle cx="118" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/>`:'';
+  const goggles=false?`<path d="M54 66Q100 50 146 66" stroke="#1d2440" stroke-width="4" fill="none"/><circle cx="82" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/><circle cx="118" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/>`:'';
   const leftHandX=k.prop==='plans'?60:54;
   return `<svg viewBox="0 0 200 300" role="img" aria-label="${k.name}">
   <ellipse cx="100" cy="288" rx="56" ry="9" fill="rgba(0,0,0,.18)"/>
