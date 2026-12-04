@@ -76,8 +76,11 @@ const hair=k=>{
     front:`<path d="M52 98Q50 42 100 42Q150 42 148 98Q140 70 112 66Q104 80 86 70Q66 74 52 98Z" fill="${c}"/>`};
   if(k.style==='loose')return {back:`<path d="M50 96Q46 38 100 38Q154 38 150 96L158 166Q146 176 132 160L68 160Q54 176 42 166Z" fill="${c}"/>`,
     front:`<path d="M52 96Q50 40 100 40Q150 40 148 96Q132 66 100 64Q70 66 52 96Z" fill="${c}"/>
-    <path d="M55 82Q100 34 145 82" stroke="#e8322f" stroke-width="10" fill="none" stroke-linecap="round"/>
-    <ellipse cx="46" cy="70" rx="12" ry="7" transform="rotate(-35 46 70)" fill="#e8322f"/><ellipse cx="46" cy="90" rx="12" ry="7" transform="rotate(35 46 90)" fill="#e8322f"/><circle cx="56" cy="80" r="6" fill="#c92421"/>`};
+    <path d="M150 84L172 92L166 106Z" fill="#c92421"/><path d="M150 84L170 74L174 90Z" fill="#e8322f"/>
+    <path d="M51 86Q48 32 100 32Q152 32 149 86Q100 64 51 86Z" fill="#e8322f"/>
+    <path d="M51 86Q100 64 149 86" stroke="#c92421" stroke-width="4" fill="none"/>
+    <g fill="#fff" opacity=".9"><circle cx="78" cy="50" r="3.5"/><circle cx="100" cy="42" r="3.5"/><circle cx="122" cy="50" r="3.5"/><circle cx="66" cy="68" r="3"/><circle cx="90" cy="60" r="3"/><circle cx="112" cy="60" r="3"/><circle cx="135" cy="68" r="3"/></g>
+    <circle cx="150" cy="84" r="7" fill="#c92421"/>`};
   return {back:'',front:`<path d="M54 90Q54 44 100 44Q146 44 146 90Q136 66 116 64Q108 72 96 64Q74 64 54 90Z" fill="${c}"/>`};
 };
 
