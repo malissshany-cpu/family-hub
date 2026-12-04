@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הרפתקה מתחת לים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a picture book you can poke, warm and cheerful, never a fail state
+   IDEA: an underwater stage; the friends talk from a bar at the bottom like a storybook caption
+   PICTURE: each screen is one large scene: water tank, blueprint, submarine, sea floor
+   COLOUR and TYPE: sea blues and sand, coral accent, sunny yellow; Rubik 800 + Varela Round
+   LAYOUT: sticker row on top, scene fills the middle, talk bar with a big next button below */
+:root{color-scheme:light dark;--card:light-dark(#ffffff,#1d2747);--ink:light-dark(#1d2440,#f3f5ff);--coral:#ff6b5b;--sun:#ffcf3f;--sea1:#7fd3f7;--sea2:#1f6fb2;--sand:#f3d9a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:18px/1.45 "Varela Round",system-ui,sans-serif;overflow:hidden;background:var(--sea2);display:grid;grid-template-rows:auto 1fr auto;height:100dvh;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+h1{font-family:Rubik,system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;font-size:clamp(32px,7vw,52px);text-wrap:balance;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px max(3vw,12px);background:rgba(10,40,80,.35);color:#fff}
+.bar b{font-family:Rubik;font-weight:500;font-size:16px}
+.stickers{display:flex;gap:8px}
+.st{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;transition:transform .3s}
+.st svg{width:28px;height:28px;opacity:.35;filter:grayscale(1)}
+.st.on{background:#fff}.st.on svg{opacity:1;filter:none}
+.st.pop{animation:pop .7s ease}
+@keyframes pop{40%{transform:scale(1.5) rotate(-12deg)}}
+
+#stage{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px;background:linear-gradient(var(--sea1),var(--sea2))}
+#stage.beach{background:linear-gradient(#bfe8ff 0 55%,var(--sand) 55%)}
+#stage.surface{background:linear-gradient(#bfe8ff 0 18%,var(--sea1) 18%,var(--sea2) 100%)}
+.seabed{position:absolute;inset:auto 0 0;height:14%;background:var(--sand);border-radius:50% 50% 0 0/30% 30% 0 0}
+.weed{position:absolute;bottom:8%;width:5%;max-width:40px;transform-origin:bottom;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(8deg)}}
+.rise{position:absolute;bottom:0;width:14px;height:14px;border:2px solid rgba(255,255,255,.7);border-radius:50%;animation:rise 6s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh)}}
+
+.talk{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px) max(10px,env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -4px 0 rgba(0,0,0,.08)}
+.face{flex:none;width:72px;height:72px;border-radius:50%;background:#e7f6ff;overflow:hidden;border:4px solid var(--sun)}
+.face svg{width:100%;height:100%}
+.text{flex:1;font-size:clamp(17px,2.6vw,22px)}
+.text small{display:block;font-family:Rubik;font-weight:500;font-size:14px;color:var(--coral)}
+.round{flex:none;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;background:#e7f6ff}
+.round svg{width:28px;height:28px}
+#next{width:72px;height:72px;background:var(--coral);box-shadow:0 5px 0 #c94436;animation:nudge 1.4s ease-in-out infinite}
+#next:active{transform:translateY(4px);box-shadow:0 1px 0 #c94436}
+@keyframes nudge{50%{transform:translateX(-6px)}}
+[hidden]{display:none!important}
+
+.big{border:0;border-radius:999px;padding:16px 34px;font-family:Rubik;font-weight:800;font-size:clamp(22px,4vw,30px);background:var(--sun);color:#1d2440;box-shadow:0 6px 0 #d39b12;min-height:64px}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 #d39b12}
+.big:disabled{opacity:.45}
+.row{display:flex;gap:clamp(10px,3vw,28px);justify-content:center;flex-wrap:wrap;width:100%}
+.kids{display:flex;justify-content:center;gap:2vw;width:min(92%,620px)}
+.kids svg{flex:1;height:auto;max-height:34dvh}
+
+.tank{position:relative;width:min(94%,640px,calc((100dvh - 290px)*1.6));aspect-ratio:16/10;border:6px solid rgba(255,255,255,.9);border-top:0;border-radius:0 0 28px 28px;background:rgba(255,255,255,.25);overflow:hidden}
+.water{position:absolute;inset:30% 0 0;background:linear-gradient(rgba(80,190,255,.75),rgba(30,110,190,.9))}
+.water::before{content:"";position:absolute;inset:-6px 0 auto;height:12px;background:radial-gradient(circle at 10px -2px,transparent 9px,rgba(80,190,255,.75) 10px) 0 0/20px 12px repeat-x}
+.item{position:absolute;width:15%;aspect-ratio:1;left:42.5%;top:1%;transition:top 1.1s cubic-bezier(.5,0,.6,1),left .9s ease}
+.item svg{width:100%;height:100%;display:block}
+.item.hang svg{animation:swing 1.6s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.item.bob svg{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6%) rotate(4deg)}}
+.ring{position:absolute;top:30%;width:22%;aspect-ratio:3/1;border:4px solid #fff;border-radius:50%;translate:-50% -50%;animation:ring .8s ease-out forwards}
+@keyframes ring{from{scale:.3;opacity:1}to{scale:1.6;opacity:0}}
+.choice{display:flex;align-items:center;gap:10px;padding:12px 26px 12px 20px}
+.choice svg{width:34px;height:34px}
+
+.paper{width:min(92%,460px,calc((100dvh - 330px)*1.1));aspect-ratio:300/270;border-radius:18px;background:#2f6fd6 repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.15) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.15) 23px 24px);background-blend-mode:normal;box-shadow:0 8px 0 rgba(0,0,0,.15);transition:background-color 1s}
+.paper.done{background-color:#9fdcff}
+.paper svg{width:100%;height:100%}
+.slot-on{animation:glow 1s ease-in-out infinite alternate}
+@keyframes glow{to{stroke-opacity:.35}}
+.shape{width:clamp(70px,16vw,96px);height:clamp(70px,16vw,96px);border-radius:22px;border:0;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15);display:grid;place-items:center;padding:12px}
+.shape svg{width:100%;height:100%}
+.shape.no{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.subwrap{position:absolute;top:3%;left:50%;width:min(62%,340px,calc((100dvh - 300px)*.8));translate:-50% 0;transition:transform 3.2s ease-in-out}
+.subwrap svg{width:100%;height:auto;display:block}
+.spin{animation:spin .4s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tankfill{transition:fill 1.4s}
+.tray{position:absolute;bottom:3%;inset-inline:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 8px}
+.part{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(76px,18vw,104px);padding:8px 6px;border-radius:18px;border:0;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15);font-size:15px;color:#1d2440}
+.part svg{width:52px;height:40px}
+.part:disabled{opacity:.3}
+.fish{position:absolute;width:min(22%,130px)}
+.fish svg{width:100%;height:auto}
+.swim{animation:swim 2.4s ease-in-out infinite}
+@keyframes swim{50%{transform:translate(-6px,-8px) rotate(-4deg)}}
+
+.endhouse{width:min(60%,320px,calc((100dvh - 300px)*1.1));position:relative;z-index:1;margin-top:auto;margin-bottom:6%}
+.endhouse svg{width:100%;height:auto}
+.confetti{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 3.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.titlecard{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:1}
+
+@media(max-width:520px){.face{width:58px;height:58px}#next{width:62px;height:62px}.round{width:48px;height:48px}.text{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}.subwrap,.item{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <b>הרפתקה מתחת לים</b>
+  <div class="stickers" id="stickers" aria-label="מדבקות"></div>
+</header>
+<main id="stage"></main>
+<footer class="talk">
+  <div class="face" id="face"></div>
+  <div class="text" id="text" aria-live="polite"></div>
+  <button class="round" id="replay" aria-label="להקשיב שוב"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1d2440"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1d2440" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+  <button class="round" id="next" aria-label="הבא" hidden><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</footer>
+
+<script src="kids.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const kid=id=>kids.find(k=>k.id===id);
+const names={ada:'עדה',hadas:'הדס',shai:'שי',bubble:'בועה'};
+
+/* ---------- drawings ---------- */
+const fishSVG=(happy=true)=>`<svg viewBox="0 0 130 100"><path d="M96 50L126 24V76Z" fill="#ff7f2a"/><path d="M50 22Q64 4 80 18Z" fill="#ff7f2a"/>
+  <ellipse cx="62" cy="52" rx="44" ry="32" fill="#ff9f43"/><path d="M74 24Q86 52 74 80" stroke="#fff" stroke-width="7" fill="none"/>
+  <circle cx="40" cy="44" r="10" fill="#fff"/><circle cx="37" cy="45" r="5.5" fill="#1d2440"/><circle cx="35" cy="43" r="2" fill="#fff"/>
+  <path d="${happy?'M30 62Q38 72 48 64':'M30 68Q38 60 48 68'}" stroke="#1d2440" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="54" cy="60" rx="6" ry="4" fill="#ff6b6b" opacity=".5"/></svg>`;
+
+const houseParts={
+  walls:{d:'<rect x="80" y="112" width="140" height="140" rx="6"/>',fill:'#ffd27a',stroke:'#c98f2a'},
+  roof:{d:'<polygon points="62,116 150,34 238,116" stroke-linejoin="round"/>',fill:'#ff6b5b',stroke:'#c94436'},
+  door:{d:'<rect x="102" y="178" width="42" height="74" rx="6"/>',fill:'#8a5a3b',stroke:'#5e3a22'},
+  window:{d:'<circle cx="184" cy="160" r="20"/>',fill:'#bfe9ff',stroke:'#3d7be0'}
+};
+const houseSVG=(built,active)=>`<svg viewBox="0 0 300 270">${Object.entries(houseParts).map(([id,p])=>built.includes(id)
+  ?`<g fill="${p.fill}" stroke="${p.stroke}" stroke-width="5">${p.d}</g>${id==='door'?'<circle cx="134" cy="218" r="4" fill="#ffd27a"/>':''}`
+  :`<g fill="none" stroke="${id===active?'#ffe066':'#fff'}" stroke-width="${id===active?7:4}" stroke-dasharray="10 8" class="${id===active?'slot-on':''}">${p.d}</g>`).join('')}</svg>`;
+
+const subParts={
+  body:{name:'גוף',d:'<rect x="128" y="44" width="64" height="44" rx="12"/><rect x="50" y="72" width="220" height="86" rx="43"/>',fill:'#ffcf3f',stroke:'#d79e12'},
+  window:{name:'חלון',d:'<circle cx="214" cy="112" r="20"/>',fill:'#bfe9ff',stroke:'#3d7be0'},
+  prop:{name:'מדחף',d:'<rect x="30" y="108" width="24" height="9" rx="3"/><g class="blades"><ellipse cx="28" cy="96" rx="7" ry="16"/><ellipse cx="28" cy="128" rx="7" ry="16"/></g>',fill:'#8a93a6',stroke:'#5e6678'},
+  peri:{name:'פריסקופ',d:'<rect x="168" y="8" width="11" height="40" rx="3"/><rect x="146" y="6" width="33" height="12" rx="5"/>',fill:'#8a93a6',stroke:'#5e6678'}
+};
+const subSVG=(built,{water=false,carry=true,moving=false}={})=>`<svg viewBox="0 0 320 300">
+  ${carry?`<line x1="160" y1="156" x2="160" y2="196" stroke="#5e6678" stroke-width="4"/><g transform="translate(108 186) scale(.35)">${houseSVG(Object.keys(houseParts))}</g>`:''}
+  ${Object.entries(subParts).map(([id,p])=>built.includes(id)
+    ?`<g fill="${p.fill}" stroke="${p.stroke}" stroke-width="4" class="${id==='prop'&&moving?'':''}">${id==='prop'?p.d.replace('class="blades"',`class="${moving?'spin':''}"`):p.d}</g>${id==='body'?`<rect class="tankfill" x="88" y="128" width="144" height="16" rx="8" fill="${water?'#3d8fe8':'#fff3c4'}" stroke="#d79e12" stroke-width="3"/>`:''}`
+    :`<g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7">${p.d}</g>`).join('')}</svg>`;
+
+const items=[
+  {n:'כדור',f:true,q:'מה יקרה לכדור? הוא יצוף או ישקע?',why:'הכדור מלא באוויר, ואוויר קל יותר ממים. לכן הוא צף!',
+   s:'<circle cx="50" cy="50" r="40" fill="#ff5b5b"/><path d="M12 42Q50 58 88 42" stroke="#fff" stroke-width="12" fill="none"/><circle cx="36" cy="30" r="7" fill="#fff" opacity=".6"/>'},
+  {n:'אבן',f:false,q:'מה יקרה לאבן? היא תצוף או תשקע?',why:'האבן כבדה מאוד בשביל הגודל שלה. לכן היא שוקעת!',
+   s:'<path d="M14 70Q8 44 30 30Q50 14 72 26Q94 38 88 64Q82 86 50 86Q20 86 14 70Z" fill="#8d93a0"/><path d="M30 42Q44 30 58 34" stroke="#b8bec9" stroke-width="6" fill="none" stroke-linecap="round"/>'},
+  {n:'עלה',f:true,q:'מה יקרה לעלה? הוא יצוף או ישקע?',why:'העלה דק וקל מאוד. לכן הוא צף!',
+   s:'<path d="M50 90Q12 70 18 34Q40 14 84 12Q88 56 50 90Z" fill="#5cc25a"/><path d="M48 88Q52 50 78 20" stroke="#3a9a3c" stroke-width="4" fill="none"/>'},
+  {n:'מטבע',f:false,q:'מה יקרה למטבע? הוא יצוף או ישקע?',why:'המטבע קטן, אבל הוא עשוי ממתכת כבדה. לכן הוא שוקע!',
+   s:'<circle cx="50" cy="50" r="38" fill="#f5c542" stroke="#d39b12" stroke-width="6"/><circle cx="50" cy="50" r="24" fill="none" stroke="#d39b12" stroke-width="3"/><text x="50" y="61" font-size="30" text-anchor="middle" fill="#a8740a" font-family="Rubik" font-weight="800">1</text>'},
+  {n:'תפוח',f:true,q:'מה יקרה לתפוח? הוא יצוף או ישקע?',why:'הפתעה! בתוך התפוח יש הרבה אוויר. לכן הוא צף!',
+   s:'<path d="M50 30Q30 18 18 36Q6 60 26 82Q38 94 50 86Q62 94 74 82Q94 60 82 36Q70 18 50 30Z" fill="#ef3e3e"/><path d="M50 30Q48 18 54 10" stroke="#6b3a1e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 16Q70 6 76 18Q64 24 54 16Z" fill="#5cc25a"/>'},
+  {n:'מפתח',f:false,q:'מה יקרה למפתח? הוא יצוף או ישקע?',why:'המפתח עשוי ממתכת כבדה. לכן הוא שוקע!',
+   s:'<circle cx="28" cy="50" r="17" fill="none" stroke="#e0a91e" stroke-width="10"/><rect x="42" y="45" width="48" height="10" rx="4" fill="#e0a91e"/><rect x="72" y="52" width="8" height="15" rx="2" fill="#e0a91e"/><rect x="84" y="52" width="6" height="11" rx="2" fill="#e0a91e"/>'}
+];
+
+const stickerIcons={
+  ada:'<svg viewBox="0 0 32 32"><path d="M12 4h8M13 4v9l-7 12q-1 3 2 3h16q3 0 2-3l-7-12V4" fill="#e8f6ff" stroke="#1d2440" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 21h14l3 5q0 1-1 1H7q-1 0-1-1z" fill="#6ee07a"/></svg>',
+  shai:'<svg viewBox="0 0 32 32"><path d="M16 4L29 27H3Z" fill="#ff6b5b" stroke="#c94436" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  hadas:'<svg viewBox="0 0 32 32"><g fill="#ffcf3f" stroke="#d79e12" stroke-width="2"><path d="M14 2h4l1 4 3 1.5 3.5-2 3 3-2 3.5L28 15l4 1v0l-4 1-1.5 3 2 3.5-3 3-3.5-2L19 26l-1 4h-4l-1-4-3-1.5-3.5 2-3-3 2-3.5L4 17l-4-1 4-1 1.5-3-2-3.5 3-3 3.5 2L13 6z" transform="scale(.94) translate(1 1)"/></g><circle cx="16" cy="16" r="4" fill="#fff" stroke="#d79e12" stroke-width="2"/></svg>'
+};
+
+/* ---------- sound and speech ---------- */
+let ac=null;
+const tone=(f,d=.12,type='sine',when=0,vol=.15)=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+    o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,ac.currentTime+when);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+when+d);
+    o.connect(g).connect(ac.destination);o.start(ac.currentTime+when);o.stop(ac.currentTime+when+d+.02)}catch(e){}
+};
+const sfx={tap:()=>tone(660,.08,'triangle'),yay:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',i*.1)),
+  splash:()=>{tone(420,.15,'sine',0,.2);tone(260,.25,'sine',.08,.2)},oops:()=>{tone(330,.12,'square',0,.06);tone(262,.18,'square',.12,.06)},
+  bloop:()=>[300,380,460].forEach((f,i)=>tone(f,.1,'sine',i*.12))};
+
+const heVoice=()=>{try{return speechSynthesis.getVoices().find(v=>/^he|^iw/i.test(v.lang))}catch(e){return null}};
+const updateReplay=()=>{$('replay').hidden=!heVoice()};
+try{speechSynthesis.onvoiceschanged=updateReplay}catch(e){}
+updateReplay();
+let current={who:'ada',text:''};
+const speak=(who,text)=>{
+  try{const v=heVoice();if(!v)return;speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;
+    u.pitch=who==='bubble'?1.6:who==='shai'?1.1:1.35;speechSynthesis.speak(u)}catch(e){}
+};
+
+/* ---------- talk bar ---------- */
+let nextFn=null;
+const face=who=>who==='bubble'?fishSVG(true):svgKid(kid(who),'28 24 150 150');
+const say=(who,text,next)=>{
+  current={who,text};
+  $('face').innerHTML=face(who);
+  $('text').innerHTML=`<small>${names[who]}</small>${text}`;
+  nextFn=next||null;$('next').hidden=!next;
+  speak(who,text);
+};
+const seq=(lines,done)=>{let i=0;const step=()=>{if(i>=lines.length)return done();const [w,t]=lines[i++];say(w,t,step)};step()};
+$('next').addEventListener('click',()=>{sfx.tap();const f=nextFn;nextFn=null;$('next').hidden=true;f&&f()});
+$('replay').addEventListener('click',()=>speak(current.who,current.text));
+
+/* ---------- stickers ---------- */
+const got=new Set();
+const drawStickers=pop=>{$('stickers').innerHTML=['ada','shai','hadas'].map(id=>`<div class="st ${got.has(id)?'on':''} ${pop===id?'pop':''}" title="${names[id]}">${stickerIcons[id]}</div>`).join('')};
+const award=id=>{got.add(id);drawStickers(id);sfx.yay()};
+
+/* ---------- scenery ---------- */
+const sea=()=>`<div class="seabed"></div>
+  ${[8,22,78,90].map((x,i)=>`<svg class="weed" style="left:${x}%;animation-delay:${i*.6}s" viewBox="0 0 20 80"><path d="M10 80Q0 60 10 40Q20 20 10 0" stroke="#3aa45a" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`).join('')}
+  ${[12,35,60,84].map((x,i)=>`<span class="rise" style="left:${x}%;animation-delay:${i*1.5}s"></span>`).join('')}`;
+const scene=(cls,html)=>{stage.className=cls;stage.innerHTML=html};
+
+/* ---------- screens ---------- */
+const start=()=>{
+  got.clear();drawStickers();
+  scene('',`${sea()}<div class="titlecard"><h1>הרפתקה מתחת לים</h1>
+    <div class="kids">${['ada','hadas','shai'].map(id=>svgKid(kid(id))).join('')}</div>
+    <button class="big" id="go">יוצאים לדרך!</button></div>`);
+  say('ada','שלום! אנחנו עדה, הדס ושי. בואו נצא להרפתקה ביחד!');
+  $('go').onclick=()=>{sfx.yay();intro()};
+};
+
+const intro=()=>{
+  scene('',`${sea()}<div class="fish swim" style="top:30%;left:38%">${fishSVG(false)}</div>`);
+  seq([
+    ['bubble','אוי, אוי! הסערה הגדולה הרסה לי את הבית!'],
+    ['ada','אל תדאגי, בועה! אנחנו נעזור לך.'],
+    ['shai','אני אתכנן לך בית חדש ויפה!'],
+    ['hadas','ואני אבנה צוללת שתוריד את הבית אלייך!'],
+    ['ada','אבל קודם צריך לדעת מה צף ומה שוקע במים. בואו נעשה ניסוי!']
+  ],floatGame);
+};
+
+const floatGame=()=>{
+  scene('',`<div class="tank" id="tank"><div class="water"></div></div>
+    <div class="row"><button class="big choice" id="up" disabled><svg viewBox="0 0 32 32"><path d="M16 26V6M8 13l8-8 8 8" stroke="#1d2440" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>צף</button>
+    <button class="big choice" id="down" disabled><svg viewBox="0 0 32 32"><path d="M16 6v20M8 19l8 8 8-8" stroke="#1d2440" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>שוקע</button></div>`);
+  const tank=$('tank'),slots={true:[4,21,79,62],false:[4,21,79,62]},used={true:0,false:0};
+  let i=0,el=null;
+  const show=()=>{
+    const it=items[i];
+    el=document.createElement('div');el.className='item hang';el.innerHTML=`<svg viewBox="0 0 100 100">${it.s}</svg>`;
+    tank.appendChild(el);
+    say('ada',it.q);$('up').disabled=$('down').disabled=false;
+  };
+  const answer=guess=>{
+    const it=items[i];$('up').disabled=$('down').disabled=true;sfx.tap();
+    el.classList.remove('hang');
+    el.style.left=slots[it.f][used[it.f]++]+'%';
+    el.style.top=it.f?'18%':'73%';
+    const ring=document.createElement('div');ring.className='ring';ring.style.left='50%';
+    setTimeout(()=>{tank.appendChild(ring);sfx.splash();if(it.f)el.classList.add('bob')},350);
+    setTimeout(()=>{
+      const right=guess===it.f;
+      right?sfx.yay():sfx.bloop();
+      say('ada',(right?'נכון! ':'בואו נראה... ')+it.why,()=>{i++;i<items.length?show():done()});
+    },1200);
+  };
+  const done=()=>{award('ada');say('ada','כל הכבוד! עכשיו אתם יודעים מה צף ומה שוקע. קיבלתם מדבקה של מדענים!',houseGame)};
+  $('up').onclick=()=>answer(true);$('down').onclick=()=>answer(false);
+  say('ada','בואו נזרוק דברים למים. לפני כל אחד, תנחשו: הוא יצוף או ישקע?',show);
+};
+
+const shapes={
+  square:{n:'ריבוע',s:'<rect x="10" y="10" width="80" height="80" rx="6" fill="#ffd27a" stroke="#c98f2a" stroke-width="6"/>'},
+  triangle:{n:'משולש',s:'<polygon points="50,8 94,90 6,90" fill="#ff6b5b" stroke="#c94436" stroke-width="6" stroke-linejoin="round"/>'},
+  rect:{n:'מלבן',s:'<rect x="28" y="6" width="44" height="88" rx="6" fill="#a8774f" stroke="#5e3a22" stroke-width="6"/>'},
+  circle:{n:'עיגול',s:'<circle cx="50" cy="50" r="42" fill="#bfe9ff" stroke="#3d7be0" stroke-width="6"/>'}
+};
+const houseSteps=[
+  {slot:'walls',shape:'square',ask:'קודם בונים את הקירות. איפה הריבוע?',hint:'הריבוע הוא עם ארבע צלעות שוות.',ok:'נכון! לריבוע יש ארבע צלעות, וכולן באותו אורך.'},
+  {slot:'roof',shape:'triangle',ask:'עכשיו הגג. איפה המשולש?',hint:'למשולש יש שלוש צלעות ושלוש פינות.',ok:'נכון! משולש הוא צורה חזקה מאוד, ולכן בונים ממנו גגות!'},
+  {slot:'door',shape:'rect',ask:'עכשיו הדלת. איפה המלבן?',hint:'למלבן יש שתי צלעות ארוכות ושתי צלעות קצרות.',ok:'נכון! למלבן יש שתי צלעות ארוכות ושתי קצרות, בדיוק כמו דלת.'},
+  {slot:'window',shape:'circle',ask:'ולבסוף, חלון עגול. איפה העיגול?',hint:'לעיגול אין פינות בכלל.',ok:'נכון! לעיגול אין פינות בכלל. הוא עגול כמו בועה!'}
+];
+const houseGame=()=>{
+  const order=Object.keys(shapes).sort(()=>Math.random()-.5);
+  scene('beach',`<div class="paper" id="paper"></div><div class="row" id="shapes">${order.map(k=>`<button class="shape" data-k="${k}" aria-label="${shapes[k].n}"><svg viewBox="0 0 100 100">${shapes[k].s}</svg></button>`).join('')}</div>`);
+  const built=[];let step=0,locked=true;
+  const draw=()=>{$('paper').innerHTML=houseSVG(built,locked?null:houseSteps[step]?.slot)};
+  const ask=()=>{locked=false;draw();say('shai',houseSteps[step].ask)};
+  draw();
+  $('shapes').addEventListener('click',e=>{
+    const b=e.target.closest('.shape');if(!b||locked)return;
+    const st=houseSteps[step];
+    if(b.dataset.k===st.shape){
+      locked=true;built.push(st.slot);draw();sfx.yay();
+      say('shai',st.ok,()=>{step++;step<houseSteps.length?ask():done()});
+    }else{
+      sfx.oops();b.classList.remove('no');void b.offsetWidth;b.classList.add('no');
+      say('shai',`זה ${shapes[b.dataset.k].n}! אנחנו מחפשים ${shapes[st.shape].n}. ${st.hint}`);
+    }
+  });
+  const done=()=>{$('paper').classList.add('done');$('shapes').hidden=true;award('shai');
+    say('shai','איזה בית יפה לבועה! קיבלתם מדבקה של אדריכלים!',subGame)};
+  seq([['shai','עכשיו תורי! אני אתכנן לבועה בית חדש.'],['shai','בית בנוי מצורות. בואו נמצא את הצורות הנכונות!']],ask);
+};
+
+const subGame=()=>{
+  scene('surface',`${sea()}<div class="fish swim" style="bottom:9%;right:6%">${fishSVG(false)}</div>
+    <div class="subwrap" id="sub"></div>
+    <div class="tray" id="tray">${Object.entries(subParts).map(([k,p])=>`<button class="part" data-k="${k}"><svg viewBox="${k==='body'?'40 40 240 120':k==='window'?'186 84 56 56':k==='prop'?'6 74 54 76':'140 0 46 52'}"><g fill="${p.fill}" stroke="${p.stroke}" stroke-width="4">${p.d}</g></svg>${p.name}</button>`).join('')}</div>`);
+  const built=[];
+  const facts={
+    body:'זה הגוף של הצוללת. הוא סגור היטב, כדי שהמים לא ייכנסו פנימה.',
+    window:'דרך החלון העגול אפשר לראות את הדגים בחוץ!',
+    prop:'המדחף מסתובב ודוחף את המים אחורה. ככה הצוללת זזה קדימה!',
+    peri:'הפריסקופ הוא צינור ארוך עם מראות בפנים. דרכו רואים מה קורה מעל המים!'
+  };
+  const draw=(o={})=>{$('sub').innerHTML=subSVG(built,o)};
+  draw();
+  $('tray').addEventListener('click',e=>{
+    const b=e.target.closest('.part');if(!b||b.disabled)return;
+    b.disabled=true;built.push(b.dataset.k);draw();sfx.yay();
+    const all=built.length===4;
+    say('hadas',facts[b.dataset.k],all?ready:null);
+  });
+  const ready=()=>{
+    $('tray').innerHTML='<button class="big" id="fill">ממלאים מים!</button>';
+    say('hadas','הצוללת מוכנה! איך היא יורדת למטה? ממלאים את המיכל שלה במים. ככה היא נהיית כבדה ושוקעת, בדיוק כמו האבן!');
+    $('fill').onclick=dive;
+  };
+  const dive=()=>{
+    $('tray').hidden=true;sfx.bloop();draw({water:true,moving:true});
+    const w=$('sub'),drop=stage.clientHeight-w.offsetHeight-stage.clientHeight*.05-w.offsetTop;
+    setTimeout(()=>{w.style.transform=`translateY(${Math.max(0,drop)}px)`},1300);
+    setTimeout(()=>{draw({water:true});
+      stage.querySelector('.fish').innerHTML=fishSVG(true);award('hadas');
+      say('hadas','הגענו לבועה! קיבלתם מדבקה של מהנדסים!',finale)},4700);
+    say('hadas','המים נכנסים למיכל... והצוללת יורדת למטה!');
+  };
+  seq([['hadas','עכשיו תורי! בואו נבנה צוללת שתוריד את הבית לבועה.']],()=>say('hadas','לחצו על החלקים כדי לבנות את הצוללת.'));
+};
+
+const finale=()=>{
+  scene('',`${sea()}<div class="endhouse">${houseSVG(Object.keys(houseParts))}</div><div class="fish swim" style="bottom:12%;right:12%;z-index:2">${fishSVG(true)}</div>
+    <button class="big" id="again" style="position:absolute;top:5%;z-index:3" hidden>משחקים שוב!</button>`);
+  const colors=['#ff6b5b','#ffcf3f','#6ee07a','#7fd3f7','#ff9fd0','#b49bff'];
+  for(let i=0;i<36;i++){const c=document.createElement('span');c.className='confetti';
+    c.style.cssText=`left:${Math.random()*100}%;background:${colors[i%6]};animation-delay:${Math.random()*1.5}s`;stage.appendChild(c)}
+  sfx.yay();
+  seq([
+    ['bubble','וואו! זה הבית החדש שלי? הוא מושלם! תודה רבה, חברים!'],
+    ['ada','עבדנו ביחד כמו צוות אמיתי!'],
+    ['hadas','מדענית, מהנדסת ואדריכל, ואתם!'],
+    ['shai','ניפגש בהרפתקה הבאה!']
+  ],()=>{$('again').hidden=false;say('ada','רוצים לשחק שוב? לחצו על הכפתור הצהוב!');$('again').onclick=()=>{sfx.tap();start()}});
+};
+
+start();
+}
+</script>
+</body>
+</html>
