@@ -62,11 +62,11 @@ h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px);margin-botto
 <script>
 {
 const kids=[
-  {id:'ada',name:'עדה המדענית',skin:'#f6c7a1',hair:'#5a3220',style:'pigtails',shirt:'#ff6b9a',pants:'#5b5fc7',coat:true,prop:'flask',
+  {id:'ada',name:'עדה המדענית',skin:'#6b3f27',hair:'#140c08',style:'pigtails',shirt:'#ff6b9a',pants:'#5b5fc7',coat:true,prop:'flask',
    line:'שלום! אני <b>עדה</b>, ואני מדענית. אני תמיד שואלת "למה?" ובודקת עם ניסויים!'},
-  {id:'hadas',name:'הדס המהנדסת',skin:'#c98b5e',hair:'#1f1410',style:'ponytail',shirt:'#ffcf3f',pants:'#3f7dd6',overalls:true,prop:'wrench',
+  {id:'hadas',name:'הדס המהנדסת',skin:'#fde3cf',hair:'#f3cc5a',style:'ponytail',shirt:'#ffcf3f',pants:'#3f7dd6',overalls:true,prop:'wrench',
    line:'היי! אני <b>הדס</b>, ואני מהנדסת. אני מגלה איך דברים עובדים ובונה מכונות!'},
-  {id:'shai',name:'שי האדריכל',skin:'#efbf92',hair:'#c0742f',style:'short',shirt:'#4fbf8f',pants:'#3a3f5c',prop:'plans',
+  {id:'shai',name:'שי האדריכל',skin:'#efbf92',hair:'#6b3a1e',style:'short',shirt:'#4fbf8f',pants:'#3a3f5c',prop:'plans',
    line:'אהלן! אני <b>שי</b>, ואני אדריכל. אני מתכנן בתים, גשרים ומגדלים!'}
 ];
 
@@ -97,7 +97,6 @@ const svgKid=k=>{
     ?`<rect x="64" y="140" width="72" height="84" rx="26" fill="${k.shirt}"/><path d="M72 182H128V214Q128 224 116 224H84Q72 224 72 214Z" fill="${k.pants}"/><path d="M78 182L82 146M122 182L118 146" stroke="${k.pants}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="198" r="7" fill="#ffcf3f" stroke="#1d2440" stroke-width="2"/>`
     :`<rect x="64" y="140" width="72" height="84" rx="26" fill="${k.shirt}"/><path d="M84 142Q100 156 116 142" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   const goggles=k.prop==='wrench'?`<path d="M54 66Q100 50 146 66" stroke="#1d2440" stroke-width="4" fill="none"/><circle cx="82" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/><circle cx="118" cy="60" r="12" fill="#bfe9ff" stroke="#1d2440" stroke-width="4"/>`:'';
-  const hat=k.prop==='plans'?`<path d="M54 76Q54 32 100 32Q146 32 146 76Z" fill="#ffc22e"/><rect x="44" y="72" width="112" height="12" rx="6" fill="#f0a800"/><rect x="95" y="34" width="10" height="40" rx="5" fill="#f0a800"/>`:'';
   const leftHandX=k.prop==='plans'?60:54;
   return `<svg viewBox="0 0 200 300" role="img" aria-label="${k.name}">
   <ellipse cx="100" cy="288" rx="56" ry="9" fill="rgba(0,0,0,.18)"/>
@@ -113,7 +112,7 @@ const svgKid=k=>{
   <rect x="91" y="128" width="18" height="18" rx="6" fill="${k.skin}"/>
   <circle cx="100" cy="96" r="48" fill="${k.skin}"/>
   <circle cx="52" cy="100" r="8" fill="${k.skin}"/><circle cx="148" cy="100" r="8" fill="${k.skin}"/>
-  ${h.front}${goggles}${hat}
+  ${h.front}${goggles}
   <circle cx="83" cy="100" r="7" fill="#1d2440"/><circle cx="117" cy="100" r="7" fill="#1d2440"/>
   <circle cx="85" cy="97" r="2.5" fill="#fff"/><circle cx="119" cy="97" r="2.5" fill="#fff"/>
   <ellipse cx="72" cy="116" rx="8" ry="5" fill="#ff8f9e" opacity=".55"/><ellipse cx="128" cy="116" rx="8" ry="5" fill="#ff8f9e" opacity=".55"/>
