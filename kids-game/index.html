@@ -46,9 +46,9 @@ h1{font-family:Rubik,system-ui,sans-serif;font-weight:800;line-height:1.05;margi
 .text small{display:block;font-family:Rubik;font-weight:500;font-size:14px;color:var(--coral)}
 .round{flex:none;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;background:#e7f6ff}
 .round svg{width:28px;height:28px}
-#next{width:72px;height:72px;background:var(--coral);box-shadow:0 5px 0 #c94436;animation:nudge 1.4s ease-in-out infinite}
-#next:active{transform:translateY(4px);box-shadow:0 1px 0 #c94436}
-@keyframes nudge{50%{transform:translateX(-6px)}}
+.talk{cursor:pointer}
+.timer{height:6px;border-radius:3px;background:rgba(127,140,170,.2);margin-top:6px;overflow:hidden}
+.timer i{display:block;height:100%;width:0;background:var(--coral);border-radius:3px}
 [hidden]{display:none!important}
 
 .big{border:0;border-radius:999px;padding:16px 34px;font-family:Rubik;font-weight:800;font-size:clamp(22px,4vw,30px);background:var(--sun);color:#1d2440;box-shadow:0 6px 0 #d39b12;min-height:64px}
@@ -102,7 +102,7 @@ h1{font-family:Rubik,system-ui,sans-serif;font-weight:800;line-height:1.05;margi
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .titlecard{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:1}
 
-@media(max-width:520px){.face{width:58px;height:58px}#next{width:62px;height:62px}.round{width:48px;height:48px}.text{font-size:17px}}
+@media(max-width:520px){.face{width:58px;height:58px}.round{width:48px;height:48px}.text{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}.subwrap,.item{transition-duration:.01s!important}}
 </style>
 </head>
@@ -112,11 +112,10 @@ h1{font-family:Rubik,system-ui,sans-serif;font-weight:800;line-height:1.05;margi
   <div class="stickers" id="stickers" aria-label="מדבקות"></div>
 </header>
 <main id="stage"></main>
-<footer class="talk">
+<footer class="talk" id="talk">
   <div class="face" id="face"></div>
-  <div class="text" id="text" aria-live="polite"></div>
+  <div class="text"><div id="text" aria-live="polite"></div><div class="timer" id="timer" hidden><i id="tbar"></i></div></div>
   <button class="round" id="replay" aria-label="להקשיב שוב"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#1d2440"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#1d2440" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
-  <button class="round" id="next" aria-label="הבא" hidden><svg viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </footer>
 
 <script src="kids.js"></script>
@@ -196,21 +195,43 @@ let current={who:'ada',text:''};
 const speak=(who,text)=>{
   try{const v=heVoice();if(!v)return;speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=.92;
-    u.pitch=who==='bubble'?1.6:who==='shai'?1.1:1.35;speechSynthesis.speak(u)}catch(e){}
+    u.pitch=who==='bubble'?1.6:who==='shai'?1.1:1.35;speechSynthesis.speak(u);return true}catch(e){}return false
 };
 
 /* ---------- talk bar ---------- */
-let nextFn=null;
+let nextFn=null,timer=null;
 const face=who=>who==='bubble'?fishSVG(true):svgKid(kid(who),'28 24 150 150');
+const busy=()=>{try{return speechSynthesis.speaking}catch(e){return false}};
+const advance=()=>{clearTimeout(timer);$('timer').hidden=true;const f=nextFn;nextFn=null;f&&f()};
+/* Lines with a next step move on by themselves: after the voice finishes,
+   or, with no Hebrew voice, after time to read the line aloud. Tapping the bar skips. */
 const say=(who,text,next)=>{
+  clearTimeout(timer);
   current={who,text};
   $('face').innerHTML=face(who);
   $('text').innerHTML=`<small>${names[who]}</small>${text}`;
-  nextFn=next||null;$('next').hidden=!next;
-  speak(who,text);
+  nextFn=next||null;
+  const voiced=speak(who,text);
+  const bar=$('tbar');$('timer').hidden=!next;
+  if(!next)return;
+  const ms=1600+text.length*85,t0=Date.now();
+  bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;
+  bar.style.transition=`width ${ms}ms linear`;bar.style.width='100%';
+  let quietSince=null;
+  const tick=()=>{
+    if(nextFn!==next)return;
+    const el=Date.now()-t0;
+    if(voiced){
+      if(busy()&&el<ms+12000){quietSince=null;timer=setTimeout(tick,250);return}
+      quietSince=quietSince||Date.now();
+      if(el<1500||Date.now()-quietSince<700){timer=setTimeout(tick,250);return}
+    }else if(el<ms){timer=setTimeout(tick,250);return}
+    advance();
+  };
+  timer=setTimeout(tick,250);
 };
 const seq=(lines,done)=>{let i=0;const step=()=>{if(i>=lines.length)return done();const [w,t]=lines[i++];say(w,t,step)};step()};
-$('next').addEventListener('click',()=>{sfx.tap();const f=nextFn;nextFn=null;$('next').hidden=true;f&&f()});
+$('talk').addEventListener('click',e=>{if(e.target.closest('#replay')||!nextFn)return;sfx.tap();try{speechSynthesis.cancel()}catch(err){}advance()});
 $('replay').addEventListener('click',()=>speak(current.who,current.text));
 
 /* ---------- stickers ---------- */
